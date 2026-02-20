@@ -1,0 +1,171 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v8.0
+build_property.RootNamespace = GreenBowlFoods.Web
+build_property.RootNamespace = GreenBowlFoods.Web
+build_property.ProjectDir = /home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = /home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9Mb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Account/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9SZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Inventory/Expiring.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52ZW50b3J5L0V4cGlyaW5nLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Inventory/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52ZW50b3J5L0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Inventory/LowStock.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52ZW50b3J5L0xvd1N0b2NrLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Inventory/Receive.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52ZW50b3J5L1JlY2VpdmUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Invoice/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52b2ljZS9DcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Invoice/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52b2ljZS9EZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Invoice/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSW52b2ljZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Production/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvZHVjdGlvbi9DcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Production/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvZHVjdGlvbi9EZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Production/History.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvZHVjdGlvbi9IaXN0b3J5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Production/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUHJvZHVjdGlvbi9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Quality/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhbGl0eS9EZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Quality/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhbGl0eS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Quality/RecordCCP.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhbGl0eS9SZWNvcmRDQ1AuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Quality/RecordSensoryTest.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhbGl0eS9SZWNvcmRTZW5zb3J5VGVzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Quality/RecordXRayTest.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhbGl0eS9SZWNvcmRYUmF5VGVzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/RawMaterial/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmF3TWF0ZXJpYWwvQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/RawMaterial/Delete.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmF3TWF0ZXJpYWwvRGVsZXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/RawMaterial/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmF3TWF0ZXJpYWwvRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/RawMaterial/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmF3TWF0ZXJpYWwvRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/RawMaterial/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmF3TWF0ZXJpYWwvSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Report/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Report/Production.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L1Byb2R1Y3Rpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Report/Sales.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L1NhbGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Report/Shipment.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L1NoaXBtZW50LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Report/Traceability.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L1RyYWNlYWJpbGl0eS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Report/TraceabilityBackward.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L1RyYWNlYWJpbGl0eUJhY2t3YXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Shipment/Inbound.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hpcG1lbnQvSW5ib3VuZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Shipment/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hpcG1lbnQvSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/Shipment/Outbound.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hpcG1lbnQvT3V0Ym91bmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/niteshmishra/Downloads/GreenBowlFoods_Complete/GreenBowlFoods_Complete_Solution/GreenBowlFoods_Complete_Solution/GreenBowlFoods.Web/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

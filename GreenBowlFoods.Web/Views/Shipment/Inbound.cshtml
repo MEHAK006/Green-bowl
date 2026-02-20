@@ -1,0 +1,66 @@
+@model List<GreenBowlFoods.Web.Services.InboundShipmentDto>
+
+@{
+    ViewData["Title"] = "Inbound Shipments";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📦 Inbound Shipments</h2>
+        <a href="/Shipment" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Shipments
+        </a>
+    </div>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Raw Material Receipts</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Supplier</th>
+                                <th>Receiving Date</th>
+                                <th>Carrier</th>
+                                <th>Trailer #</th>
+                                <th>BOL Number</th>
+                                <th>Pallets</th>
+                                <th>Seal Condition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model)
+                            {
+                                <tr>
+                                    <td><strong>@s.InboundShipmentId</strong></td>
+                                    <td>@(s.SupplierName ?? "N/A")</td>
+                                    <td>@(DateTime.TryParse(s.ReceivingDate, out var rd) ? rd.ToString("yyyy-MM-dd") : s.ReceivingDate)</td>
+                                    <td>@(s.Carrier ?? "-")</td>
+                                    <td>@(s.TrailerNumber ?? "-")</td>
+                                    <td>@(s.BOLNumber ?? "-")</td>
+                                    <td>@(s.PalletsUnloaded?.ToString() ?? "-")</td>
+                                    <td>
+                                        <span class="badge @(s.SealCondition == "OK" ? "bg-success" : "bg-warning")">
+                                            @(s.SealCondition ?? "N/A")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No inbound shipments found.
+        </div>
+    }
+</div>

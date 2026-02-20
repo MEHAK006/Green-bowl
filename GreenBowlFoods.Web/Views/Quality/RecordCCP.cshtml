@@ -1,0 +1,50 @@
+@model CreateCCPViewModel
+
+@{
+    ViewData["Title"] = "Record CCP";
+}
+
+<div class="container mt-4">
+    <h2>Record CCP - Batch @Model.BatchId</h2>
+    <hr />
+
+    <form method="post" class="card shadow p-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="BatchId" value="@Model.BatchId" />
+
+        <div class="mb-3">
+            <label for="CCPName" class="form-label">CCP Name</label>
+            <input id="CCPName" name="CCPName" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="CriticalLimit" class="form-label">Critical Limit</label>
+            <input id="CriticalLimit" name="CriticalLimit" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="MeasuredValue" class="form-label">Measured Value</label>
+            <input id="MeasuredValue" name="MeasuredValue" class="form-control" required />
+        </div>
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="IsAcceptable" name="IsAcceptable" checked />
+            <label class="form-check-label" for="IsAcceptable">Is Acceptable</label>
+        </div>
+
+        <div class="mb-3">
+            <label for="CorrectiveAction" class="form-label">Corrective Action (if any)</label>
+            <input id="CorrectiveAction" name="CorrectiveAction" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label for="Notes" class="form-label">Notes</label>
+            <textarea id="Notes" name="Notes" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <a href="@Url.Action("Index", "Quality")" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-warning">Save CCP</button>
+        </div>
+    </form>
+</div>

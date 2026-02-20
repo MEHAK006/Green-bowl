@@ -1,0 +1,110 @@
+@model GreenBowlFoods.Web.Services.ProductionReportResponse
+
+@{
+    ViewData["Title"] = "Production Report";
+    var report = Model ?? new GreenBowlFoods.Web.Services.ProductionReportResponse { Summary = new(), Items = new() };
+    var summary = report.Summary ?? new GreenBowlFoods.Web.Services.ProductionReportSummary();
+    var items = report.Items ?? new List<GreenBowlFoods.Web.Services.ProductionReportItem>();
+    var startDate = ViewBag.StartDate as DateTime?;
+    var endDate = ViewBag.EndDate as DateTime?;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🏭 Production Report</h2>
+        <a href="/Report" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Reports</a>
+    </div>
+
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="startDate" class="form-control" value="@(startDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End Date</label>
+            <input type="date" name="endDate" class="form-control" value="@(endDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Batches</h6>
+                    <h3 class="card-title">@summary.TotalBatches</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Planned Quantity</h6>
+                    <h3 class="card-title">@string.Format("{0:N0}", summary.TotalPlannedQuantity)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Produced Quantity</h6>
+                    <h3 class="card-title">@string.Format("{0:N0}", summary.TotalProducedQuantity)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Yield %</h6>
+                    <h3 class="card-title">@string.Format("{0:N1}", summary.YieldPercentage)%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Batch Details</h5>
+        </div>
+        <div class="card-body">
+            @if (items.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Batch #</th>
+                                <th>Product</th>
+                                <th>Planned</th>
+                                <th>Pouches</th>
+                                <th>Cases</th>
+                                <th>Start Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in items)
+                            {
+                                <tr>
+                                    <td><strong>@item.BatchNumber</strong></td>
+                                    <td>@item.ProductName</td>
+                                    <td>@string.Format("{0:N0}", item.PlannedQuantity)</td>
+                                    <td>@(item.PouchesProduced ?? 0)</td>
+                                    <td>@(item.CasesProduced ?? 0)</td>
+                                    <td>@(item.StartTime?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                                    <td><span class="badge bg-success">@(item.Status ?? "Completed")</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">No production data found for the selected date range.</div>
+            }
+        </div>
+    </div>
+</div>

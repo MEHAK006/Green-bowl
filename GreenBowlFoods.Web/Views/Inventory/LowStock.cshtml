@@ -1,0 +1,103 @@
+@model List<GreenBowlFoods.Web.Models.ApiDtos.LowStockItemResponse>
+@{
+    ViewData["Title"] = "Low Stock Items";
+    var count = Model?.Count ?? 0;
+}
+
+<div class="container mt-4">
+    <h2>⚠️ Low Stock Items</h2>
+    <hr />
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <a href="/Inventory" class="btn btn-secondary btn-sm">← Back to Inventory</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Items Below Reorder Level</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Material Name</th>
+                                    <th>Current Stock</th>
+                                    <th>Reorder Level</th>
+                                    <th>Unit</th>
+                                    <th>Lot Number</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Count > 0)
+                                {
+                                    @foreach (var item in Model)
+                                    {
+                                        var isCritical = item.QuantityAvailable <= (item.Material?.ReorderLevel ?? 0) * 0.5m;
+                                        <tr>
+                                            <td><strong>@(item.Material?.Name ?? "Material #" + item.MaterialId)</strong></td>
+                                            <td>@item.QuantityAvailable @(item.Material?.Unit ?? "")</td>
+                                            <td>@(item.Material?.ReorderLevel ?? 0) @(item.Material?.Unit ?? "")</td>
+                                            <td>@(item.Material?.Unit ?? "")</td>
+                                            <td>@(item.LotNumber ?? "")</td>
+                                            <td>
+                                                <span class="badge @(isCritical ? "bg-danger" : "bg-warning")">@(isCritical ? "Critical" : "Low")</span>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Receive", "Inventory", new { materialId = item.MaterialId })" class="btn btn-sm btn-primary">Order Now</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">No low stock items at this time.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">📋 Summary</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><span class="badge bg-warning me-2">@count</span> Low Stock Items</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>Status:</strong> Low stock monitoring is active. "Order Now" opens the Receive Inventory form with this material pre-selected.
+    </div>
+</div>

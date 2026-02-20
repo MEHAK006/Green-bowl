@@ -1,0 +1,11 @@
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\bin\Debug\net10.0\GreenBowlFoods.Domain.deps.json
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\bin\Debug\net10.0\GreenBowlFoods.Domain.dll
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\bin\Debug\net10.0\GreenBowlFoods.Domain.pdb
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\GreenBowlFoods.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\GreenBowlFoods.Domain.AssemblyInfoInputs.cache
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\GreenBowlFoods.Domain.AssemblyInfo.cs
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\GreenBowlFoods.Domain.csproj.CoreCompileInputs.cache
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\GreenBowlFoods.Domain.dll
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\refint\GreenBowlFoods.Domain.dll
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\GreenBowlFoods.Domain.pdb
+C:\Users\nites\Downloads\GreenBowlFoods_Complete_Solution\GreenBowlFoods_Complete_Solution\GreenBowlFoods.Backend\GreenBowlFoods.Domain\obj\Debug\net10.0\ref\GreenBowlFoods.Domain.dll

@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Inventory Management";
+}
+
+<div class="container mt-4">
+    <h2>📦 Inventory Management</h2>
+    <hr />
+
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Receive Inventory</h5>
+                    <p class="card-text">Record new raw material shipments</p>
+                    <a href="/Inventory/Receive" class="btn btn-primary btn-sm">Go</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Low Stock Items</h5>
+                    <p class="card-text">View items below reorder level</p>
+                    <a href="/Inventory/LowStock" class="btn btn-warning btn-sm">Go</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Expiring Items</h5>
+                    <p class="card-text">Monitor items near expiry date</p>
+                    <a href="/Inventory/Expiring" class="btn btn-danger btn-sm">Go</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>Coming Soon:</strong> Detailed inventory management interface with real-time tracking, FIFO allocation, and quality hold functionality.
+    </div>
+</div>

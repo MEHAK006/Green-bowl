@@ -1,0 +1,122 @@
+@model GreenBowlFoods.Web.Services.ShipmentReportResponse
+
+@{
+    ViewData["Title"] = "Shipment Report";
+    var report = Model ?? new GreenBowlFoods.Web.Services.ShipmentReportResponse { Summary = new(), Items = new() };
+    var summary = report.Summary ?? new GreenBowlFoods.Web.Services.ShipmentReportSummary();
+    var items = report.Items ?? new List<GreenBowlFoods.Web.Services.ShipmentReportItem>();
+    var startDate = ViewBag.StartDate as DateTime?;
+    var endDate = ViewBag.EndDate as DateTime?;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🚚 Shipment Report</h2>
+        <a href="/Report" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Reports</a>
+    </div>
+
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="startDate" class="form-control" value="@(startDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End Date</label>
+            <input type="date" name="endDate" class="form-control" value="@(endDate?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Total Shipments</h6>
+                    <h3 class="card-title">@summary.TotalShipments</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Pending</h6>
+                    <h3 class="card-title">@summary.Pending</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">In Transit</h6>
+                    <h3 class="card-title">@summary.InTransit</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Delivered</h6>
+                    <h3 class="card-title">@summary.Delivered</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Shipment Details</h5>
+        </div>
+        <div class="card-body">
+            @if (items.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Shipment #</th>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Ship Date</th>
+                                <th>Carrier</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in items)
+                            {
+                                <tr>
+                                    <td><strong>@item.ShipmentId</strong></td>
+                                    <td>@item.OrderId</td>
+                                    <td>@item.CustomerName</td>
+                                    <td>@item.ShipmentDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@(item.Carrier ?? "-")</td>
+                                    <td><span class="badge @GetStatusBadge(item.ShipmentStatus)">@(item.ShipmentStatus ?? "Unknown")</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">No shipment data found for the selected date range.</div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusBadge(string? status)
+    {
+        if (string.IsNullOrEmpty(status)) return "bg-secondary";
+        return status.ToUpperInvariant() switch
+        {
+            "PENDING" => "bg-warning",
+            "IN_TRANSIT" or "IN TRANSIT" => "bg-info",
+            "DELIVERED" => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+}

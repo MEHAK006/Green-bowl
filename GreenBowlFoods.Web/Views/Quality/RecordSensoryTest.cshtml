@@ -1,0 +1,72 @@
+@model CreateSensoryTestViewModel
+
+@{
+    ViewData["Title"] = "Record Sensory Test";
+}
+
+<div class="container mt-4">
+    <h2>Record Sensory Test - Batch @Model.BatchId</h2>
+    <hr />
+
+    <form method="post" class="card shadow p-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="BatchId" value="@Model.BatchId" />
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="AppearanceRating" class="form-label">Appearance</label>
+                <select id="AppearanceRating" name="AppearanceRating" class="form-select" required>
+                    <option value="">-- Select --</option>
+                    <option>Good</option>
+                    <option>Acceptable</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="OdorRating" class="form-label">Odor/Aroma</label>
+                <select id="OdorRating" name="OdorRating" class="form-select" required>
+                    <option value="">-- Select --</option>
+                    <option>Good</option>
+                    <option>Acceptable</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="TextureRating" class="form-label">Texture</label>
+                <select id="TextureRating" name="TextureRating" class="form-select" required>
+                    <option value="">-- Select --</option>
+                    <option>Good</option>
+                    <option>Acceptable</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="TasteRating" class="form-label">Taste</label>
+                <select id="TasteRating" name="TasteRating" class="form-select" required>
+                    <option value="">-- Select --</option>
+                    <option>Good</option>
+                    <option>Acceptable</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="TesterName" class="form-label">Tester Name</label>
+            <input id="TesterName" name="TesterName" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label for="Notes" class="form-label">Notes</label>
+            <textarea id="Notes" name="Notes" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <a href="@Url.Action("Index", "Quality")" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Sensory Test</button>
+        </div>
+    </form>
+</div>

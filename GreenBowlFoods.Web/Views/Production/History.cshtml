@@ -1,0 +1,219 @@
+@model List<ProductionHistoryViewModel>
+
+@{
+    ViewData["Title"] = "Production History";
+    var batchId = ViewBag.BatchId ?? 0;
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-history fa-2x text-info"></i>
+                <div>
+                    <h1 class="mb-0">Production History</h1>
+                    <p class="text-muted mb-0">Batch timeline and events log</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Details", new { id = ViewBag.BatchId })" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to Batch
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            @if (Model != null && Model.Count > 0)
+            {
+                <!-- Timeline -->
+                <div class="card shadow">
+                    <div class="card-body">
+                        <div class="timeline">
+                            @{
+                                var groupedByDate = Model.OrderByDescending(x => x.TimestampStart).GroupBy(x => x.TimestampStart.Date);
+                            }
+
+                            @foreach (var dateGroup in groupedByDate)
+                            {
+                                <div class="timeline-date-header mb-4">
+                                    <h5 class="text-muted">
+                                        <i class="fas fa-calendar-alt me-2"></i>
+                                        @dateGroup.Key.ToString("dddd, MMMM dd, yyyy")
+                                    </h5>
+                                    <hr>
+                                </div>
+
+                                @foreach (var item in dateGroup.OrderByDescending(x => x.TimestampStart))
+                                {
+                                    <div class="timeline-item mb-3">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="timeline-time">
+                                                    <span class="badge @GetEventBadgeClass(item.EventType)">
+                                                        @item.EventType
+                                                    </span>
+                                                    <br>
+                                                    <small class="text-muted d-block mt-2">
+                                                        @item.TimestampStart.ToString("HH:mm:ss")
+                                                        @if (item.TimestampEnd != default && item.TimestampEnd != item.TimestampStart)
+                                                        {
+                                                            <text><br />to </text>@item.TimestampEnd.ToString("HH:mm:ss")
+                                                        }
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="timeline-content">
+                                                    <h6 class="mb-1">@item.EventDetails</h6>
+                                                    <small class="text-muted d-block">Recorded by: <strong>@item.RecordedBy</strong></small>
+
+                                                    @if (!string.IsNullOrEmpty(item.EquipmentId))
+                                                    {
+                                                        <small class="text-muted d-block">Equipment: @item.EquipmentId</small>
+                                                    }
+
+                                                    @if (item.TemperatureReading.HasValue)
+                                                    {
+                                                        <small class="text-muted d-block">
+                                                            Temperature: <strong>@item.TemperatureReading.Value.ToString("N1") °C</strong>
+                                                        </small>
+                                                    }
+
+                                                    @if (!string.IsNullOrEmpty(item.Notes))
+                                                    {
+                                                        <div class="card card-sm mt-2 bg-light">
+                                                            <div class="card-body p-2">
+                                                                <small>@item.Notes</small>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="text-end">
+                                                    @if (item.EventType == "Temperature Recording")
+                                                    {
+                                                        <i class="fas fa-thermometer-half fa-2x text-warning"></i>
+                                                    }
+                                                    else if (item.EventType == "Ingredient Usage")
+                                                    {
+                                                        <i class="fas fa-leaf fa-2x text-success"></i>
+                                                    }
+                                                    else if (item.EventType == "Status Change")
+                                                    {
+                                                        <i class="fas fa-exchange-alt fa-2x text-info"></i>
+                                                    }
+                                                    else if (item.EventType == "Quality Hold")
+                                                    {
+                                                        <i class="fas fa-pause-circle fa-2x text-danger"></i>
+                                                    }
+                                                    else if (item.EventType == "Equipment Check")
+                                                    {
+                                                        <i class="fas fa-tools fa-2x text-secondary"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-file-alt fa-2x text-muted"></i>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="h3 mb-0 text-info">@Model.Count</div>
+                                <small class="text-muted">Total Events</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="h3 mb-0 text-warning">@Model.Count(x => x.EventType == "Temperature Recording")</div>
+                                <small class="text-muted">Temperature Readings</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="h3 mb-0 text-success">@Model.Count(x => x.EventType == "Ingredient Usage")</div>
+                                <small class="text-muted">Ingredients Used</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="h3 mb-0 text-danger">@Model.Count(x => x.EventType == "Quality Hold")</div>
+                                <small class="text-muted">Quality Holds</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow">
+                    <div class="card-body py-5 text-center">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3 d-block"></i>
+                        <strong>No history records found</strong>
+                        <p class="text-muted mt-2">Events will be logged as the batch progresses through production.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline-item {
+        padding-left: 15px;
+        border-left: 3px solid #dee2e6;
+    }
+
+    .timeline-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .timeline-content {
+        padding: 10px;
+        background-color: #fff;
+        border-radius: 4px;
+    }
+
+    .timeline-time {
+        font-weight: 500;
+    }
+
+    .card-sm {
+        border: 1px solid #dee2e6;
+    }
+</style>
+
+@functions {
+    private string GetEventBadgeClass(string eventType)
+    {
+        return eventType switch
+        {
+            "Temperature Recording" => "bg-warning",
+            "Ingredient Usage" => "bg-success",
+            "Status Change" => "bg-info",
+            "Quality Hold" => "bg-danger",
+            "Equipment Check" => "bg-secondary",
+            _ => "bg-light text-dark"
+        };
+    }
+}

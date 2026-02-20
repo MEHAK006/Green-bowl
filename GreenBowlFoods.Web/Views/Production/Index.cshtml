@@ -1,0 +1,252 @@
+@model ProductionListViewModel
+
+@{
+    ViewData["Title"] = "Production Management";
+    var url = ViewContext.HttpContext.Request.Path;
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-industry fa-2x text-primary"></i>
+                <div>
+                    <h1 class="mb-0">Production Management</h1>
+                    <p class="text-muted mb-0">Track and manage production batches</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Create")" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i> Create Batch
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-left-primary shadow h-100">
+                <div class="card-body">
+                    <div class="text-primary font-weight-bold text-uppercase mb-1 small">Batches Today</div>
+                    <div class="h3 mb-0 font-weight-bold">@Model.TodayCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-success shadow h-100">
+                <div class="card-body">
+                    <div class="text-success font-weight-bold text-uppercase mb-1 small">In Progress</div>
+                    <div class="h3 mb-0 font-weight-bold">@Model.InProgressCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-warning shadow h-100">
+                <div class="card-body">
+                    <div class="text-warning font-weight-bold text-uppercase mb-1 small">Pending QA</div>
+                    <div class="h3 mb-0 font-weight-bold">@Model.PendingQualityCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-left-info shadow h-100">
+                <div class="card-body">
+                    <div class="text-info font-weight-bold text-uppercase mb-1 small">Avg Yield</div>
+                    <div class="h3 mb-0 font-weight-bold">@Model.AverageYield.ToString("P1")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (!string.IsNullOrEmpty(TempData["Success"]?.ToString()))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["Error"]?.ToString()))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(TempData["Warning"]?.ToString()))
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["Warning"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filters -->
+    <div class="card mb-4 shadow">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="search" name="search" placeholder="Batch or Product" value="@Model.SearchTerm">
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        <option value="Planned" @(Model.SelectedStatus == "Planned" ? "selected" : "")>Planned</option>
+                        <option value="In Progress" @(Model.SelectedStatus == "In Progress" ? "selected" : "")>In Progress</option>
+                        <option value="Completed" @(Model.SelectedStatus == "Completed" ? "selected" : "")>Completed</option>
+                        <option value="On Hold" @(Model.SelectedStatus == "On Hold" ? "selected" : "")>On Hold</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="shift" class="form-label">Shift</label>
+                    <select class="form-select" id="shift" name="shift">
+                        <option value="">All Shifts</option>
+                        <option value="A" @(Model.SelectedShift == "A" ? "selected" : "")>Shift A</option>
+                        <option value="B" @(Model.SelectedShift == "B" ? "selected" : "")>Shift B</option>
+                        <option value="C" @(Model.SelectedShift == "C" ? "selected" : "")>Shift C</option>
+                        <option value="Night" @(Model.SelectedShift == "Night" ? "selected" : "")>Night</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Production Table -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Batch #</th>
+                            <th>Product</th>
+                            <th>Status</th>
+                            <th>Planned Qty</th>
+                            <th>Produced Qty</th>
+                            <th>Yield %</th>
+                            <th>Line</th>
+                            <th>Shift</th>
+                            <th>Operator</th>
+                            <th>Start Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Batches.Count > 0)
+                        {
+                            @foreach (var batch in Model.Batches)
+                            {
+                                <tr class="@GetRowClass(batch)">
+                                    <td>
+                                        <span class="badge bg-info">@batch.BatchNumber</span>
+                                    </td>
+                                    <td>
+                                        <strong>@batch.ProductName</strong>
+                                        <br>
+                                        <small class="text-muted">@batch.ProductCode</small>
+                                    </td>
+                                    <td>
+                                        @Html.Raw(GetStatusBadge(batch.Status))
+                                    </td>
+                                    <td>@batch.PlannedQuantity.ToString("N2") @batch.Unit</td>
+                                    <td>
+                                        @if (batch.Status == "Completed" || batch.Status == "In Progress")
+                                        {
+                                            <strong>@batch.ProducedQuantity.ToString("N2")</strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (batch.YieldPercentage > 0)
+                                        {
+                                            <span class="@GetYieldClass(batch.YieldPercentage)">
+                                                @batch.YieldPercentage.ToString("P1")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>@batch.ProductionLine</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@batch.Shift</span>
+                                    </td>
+                                    <td>@batch.OperatorName</td>
+                                    <td>@batch.ScheduledStart.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="@Url.Action("Details", new { id = batch.Id })" class="btn btn-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="@Url.Action("History", new { batchId = batch.Id })" class="btn btn-secondary" title="View History">
+                                                <i class="fas fa-history"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="11" class="text-center py-4">
+                                    <i class="fas fa-inbox fa-3x text-muted mb-3 d-block"></i>
+                                    <strong>No production batches found</strong>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public static string GetRowClass(ProductionViewModel batch)
+    {
+        if (batch.IsOnQualityHold || batch.Status == "Completed")
+            return "table-warning";
+        if (batch.Status == "In Progress")
+            return "table-info";
+        return "";
+    }
+
+    public static string GetStatusBadge(string status)
+    {
+        switch (status)
+        {
+            case "Planned":
+                return "<span class='badge bg-secondary'>Planned</span>";
+            case "In Progress":
+                return "<span class='badge bg-primary'>In Progress</span>";
+            case "Completed":
+                return "<span class='badge bg-success'>Completed</span>";
+            case "On Hold":
+                return "<span class='badge bg-danger'>On Hold</span>";
+            default:
+                return $"<span class='badge bg-light text-dark'>{status}</span>";
+        }
+    }
+
+    public static string GetYieldClass(decimal yield)
+    {
+        if (yield >= 95) return "badge bg-success";
+        if (yield >= 85) return "badge bg-info";
+        return "badge bg-warning";
+    }
+}
+</div>

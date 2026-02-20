@@ -1,0 +1,87 @@
+@model List<GreenBowlFoods.Web.Services.OutboundShipmentDto>
+
+@{
+    ViewData["Title"] = "Outbound Shipments";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🚚 Outbound Shipments</h2>
+        <a href="/Shipment" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Shipments
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Customer Deliveries</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Shipment #</th>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Ship Date</th>
+                                <th>Carrier</th>
+                                <th>BOL Number</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model)
+                            {
+                                <tr>
+                                    <td><strong>@s.ShipmentId</strong></td>
+                                    <td>@s.OrderId</td>
+                                    <td>@(s.CustomerName ?? "N/A")</td>
+                                    <td>@(DateTime.TryParse(s.ShipmentDate, out var sd) ? sd.ToString("yyyy-MM-dd") : s.ShipmentDate)</td>
+                                    <td>@(s.Carrier ?? "-")</td>
+                                    <td>@(s.BOLNumber ?? "-")</td>
+                                    <td>
+                                        <span class="badge @GetStatusBadge(s.ShipmentStatus)">
+                                            @(s.ShipmentStatus ?? "Unknown")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No outbound shipments found.
+        </div>
+    }
+</div>
+
+@functions {
+    private string GetStatusBadge(string? status)
+    {
+        if (string.IsNullOrEmpty(status)) return "bg-secondary";
+        return status.ToUpperInvariant() switch
+        {
+            "PENDING" => "bg-warning",
+            "IN_TRANSIT" or "IN TRANSIT" => "bg-info",
+            "DELIVERED" => "bg-success",
+            "RETURNED" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

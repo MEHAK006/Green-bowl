@@ -1,0 +1,289 @@
+@model RawMaterialListViewModel
+
+@{
+    ViewData["Title"] = "Raw Materials Inventory";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="fas fa-leaf"></i> Raw Materials Inventory</h1>
+            <p class="text-muted">Manage and track all raw materials in inventory</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Create")" class="btn btn-success btn-lg">
+                <i class="fas fa-plus-circle"></i> Receive Material
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-cube"></i> Total Materials
+                    </h5>
+                    <p class="card-text fs-4">@Model.TotalCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">
+                        <i class="fas fa-arrow-down"></i> Low Stock
+                    </h5>
+                    <p class="card-text fs-4">@Model.LowStockCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">
+                        <i class="fas fa-hourglass-end"></i> Expiring
+                    </h5>
+                    <p class="card-text fs-4">@Model.ExpiringCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <h5 class="card-title text-info">
+                        <i class="fas fa-pause-circle"></i> QC Hold
+                    </h5>
+                    <p class="card-text fs-4">@Model.QCHoldCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Materials Table -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="fas fa-tag"></i> Lot Number</th>
+                        <th><i class="fas fa-cube"></i> Material</th>
+                        <th><i class="fas fa-barcode"></i> Code</th>
+                        <th><i class="fas fa-warehouse"></i> Quantity</th>
+                        <th><i class="fas fa-calendar"></i> Expiry Date</th>
+                        <th><i class="fas fa-thermometer-half"></i> Temperature</th>
+                        <th><i class="fas fa-exclamation-triangle"></i> Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Materials?.Count > 0)
+                    {
+                        @foreach (var material in Model.Materials)
+                        {
+                            <tr class="@GetRowClass(material)">
+                                <td>
+                                    @if (!string.IsNullOrEmpty(material.LotNumber))
+                                    {
+                                        <span class="badge bg-info">@material.LotNumber</span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@material.Name</strong>
+                                    <br>
+                                    <small class="text-muted">@material.Supplier</small>
+                                </td>
+                                <td>@material.Code</td>
+                                <td>
+                                    @if (material.Quantity <= material.ReorderLevel)
+                                    {
+                                        <span class="badge bg-danger">@material.Quantity @material.Unit</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@material.Quantity @material.Unit</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (material.ExpiryDate.HasValue)
+                                    {
+                                        @if (material.DaysToExpiry <= 0)
+                                        {
+                                            <span class="badge bg-danger">Expired</span>
+                                        }
+                                        else if (material.DaysToExpiry <= 7)
+                                        {
+                                            <span class="badge bg-warning">@material.DaysToExpiry days</span>
+                                        }
+                                        else
+                                        {
+                                            <text>@material.ExpiryDate?.ToString("MM/dd/yyyy")</text>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(material.TemperatureType))
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @if (material.TemperatureType == "Refrigerated")
+                                            {
+                                                <i class="fas fa-snowflake"></i>
+                                            }
+                                            else if (material.TemperatureType == "Frozen")
+                                            {
+                                                <i class="fas fa-ice"></i>
+                                            }
+                                            @material.TemperatureType
+                                        </span>
+                                        @if (material.StorageTemperature.HasValue)
+                                        {
+                                            <small>@material.StorageTemperature°C</small>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (material.IsOnQCHold)
+                                    {
+                                        <span class="badge bg-danger"><i class="fas fa-pause-circle"></i> QC Hold</span>
+                                    }
+                                    else if (material.DaysToExpiry <= 0)
+                                    {
+                                        <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Expired</span>
+                                    }
+                                    else if (material.DaysToExpiry <= 7)
+                                    {
+                                        <span class="badge bg-warning"><i class="fas fa-hourglass-end"></i> Expiring</span>
+                                    }
+                                    else if (material.Quantity <= material.ReorderLevel)
+                                    {
+                                        <span class="badge bg-warning"><i class="fas fa-arrow-down"></i> Low Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success"><i class="fas fa-check-circle"></i> Available</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="@Url.Action("Details", new { id = material.Id })" 
+                                           class="btn btn-info" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = material.Id })" 
+                                           class="btn btn-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-delete" 
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-id="@material.Id" data-name="@material.Name"
+                                                title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                <i class="fas fa-inbox"></i> No raw materials found
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalCount > Model.PageSize)
+    {
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination">
+                <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber - 1 })">Previous</a>
+                </li>
+                <li class="page-item active">
+                    <span class="page-link">Page @Model.PageNumber</span>
+                </li>
+                <li class="page-item @(Model.PageNumber * Model.PageSize >= Model.TotalCount ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber + 1 })">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+<!-- Delete confirmation modal (single modal for all rows) -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel"><i class="fas fa-exclamation-triangle"></i> Delete Raw Material</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteMaterialName"></strong>?</p>
+                <p class="text-muted small mb-0">This will deactivate the material. It can no longer be used for new production.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i> Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var deleteModal = document.getElementById('deleteModal');
+    if (deleteModal) {
+        var baseUrl = '@Url.Action("DeleteConfirmed", "RawMaterial", new { id = 0 })';
+        deleteModal.addEventListener('show.bs.modal', function(event) {
+            var btn = event.relatedTarget;
+            if (btn && btn.classList.contains('btn-delete')) {
+                var id = btn.getAttribute('data-id');
+                var name = btn.getAttribute('data-name') || ('Material #' + id);
+                document.getElementById('deleteMaterialName').textContent = name;
+                var form = document.getElementById('deleteForm');
+                form.action = baseUrl.replace(/\/0$/, '/' + id);
+            }
+        });
+    }
+});
+</script>
+
+@functions {
+    string GetRowClass(RawMaterialViewModel material)
+    {
+        if (material.IsOnQCHold) return "table-danger";
+        if (material.DaysToExpiry <= 0) return "table-danger";
+        if (material.DaysToExpiry <= 7 && material.DaysToExpiry > 0) return "table-warning";
+        if (material.Quantity <= material.ReorderLevel) return "table-warning";
+        return "";
+    }
+}

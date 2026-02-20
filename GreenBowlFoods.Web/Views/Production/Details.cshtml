@@ -1,0 +1,485 @@
+@model ProductionViewModel
+
+@{
+    ViewData["Title"] = $"Batch {Model.BatchNumber}";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-cubes fa-2x text-primary"></i>
+                <div>
+                    <h1 class="mb-0">@Model.ProductName</h1>
+                    <p class="text-muted mb-0">Batch: <strong>@Model.BatchNumber</strong> | Lot: <strong>@Model.LotNumber</strong></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back
+            </a>
+            <a href="@Url.Action("History", new { batchId = Model.Id })" class="btn btn-info">
+                <i class="fas fa-history me-2"></i> History
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Alerts -->
+    <div class="row mb-3">
+        <div class="col-12">
+            @if (Model.IsOnQualityHold)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="fas fa-pause-circle me-2"></i>
+                    <strong>Quality Hold</strong> - @Model.QualityHoldReason
+                    <br><small>Held since: @Model.QualityHoldDate?.ToString("yyyy-MM-dd HH:mm")</small>
+                    <form method="post" action="@Url.Action("ReleaseQualityHold", new { id = Model.Id })" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Release from quality hold?')">Release Hold</button>
+                    </form>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.TemperatureMessage))
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-thermometer-half me-2"></i>
+                    <strong>Temperature:</strong> @ViewBag.TemperatureMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.EquipmentInspectionStatus) && ViewBag.EquipmentInspectionStatus != "Passed")
+            {
+                <div class="alert alert-warning">
+                    <i class="fas fa-tools me-2"></i>
+                    <strong>Equipment Inspection Required</strong> - Equipment must be inspected before production can proceed.
+                </div>
+            }
+
+            @if (Model.AllergenWarnings.Count > 0)
+            {
+                <div class="alert alert-warning">
+                    <i class="fas fa-flask me-2"></i>
+                    <strong>Allergen Warnings:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach (var warning in Model.AllergenWarnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Production Status -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Production Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <small class="text-muted">Current Status</small>
+                            <div>
+                                @if (Model.Status == "Planned")
+                                {
+                                    <span class="badge bg-secondary">Planned</span>
+                                }
+                                else if (Model.Status == "In Progress")
+                                {
+                                    <span class="badge bg-primary">In Progress</span>
+                                }
+                                else if (Model.Status == "Completed")
+                                {
+                                    <span class="badge bg-success">Completed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">On Hold</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Equipment</small>
+                            <div><strong>@Model.EquipmentName</strong></div>
+                            <div><small class="text-muted">@Model.EquipmentId</small></div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Line / Shift</small>
+                            <div><strong>@Model.ProductionLine / @Model.Shift</strong></div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Personnel</small>
+                            <div><strong>@Model.OperatorName</strong></div>
+                            @if (!string.IsNullOrEmpty(Model.SupervisorName))
+                            {
+                                <div>Supervisor: <strong>@Model.SupervisorName</strong></div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Production Timeline -->
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <small class="text-muted">Scheduled</small>
+                            <div><i class="fas fa-calendar-alt me-1 text-primary"></i>@Model.ScheduledStart.ToString("yyyy-MM-dd HH:mm") to @Model.ScheduledEnd.ToString("HH:mm")</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Actual</small>
+                            @if (Model.ActualStart.HasValue)
+                            {
+                                <div><i class="fas fa-clock me-1 text-success"></i>@Model.ActualStart.Value.ToString("yyyy-MM-dd HH:mm") @(Model.ActualEnd.HasValue ? "to " + Model.ActualEnd.Value.ToString("HH:mm") : "")</div>
+                            }
+                            else
+                            {
+                                <div><span class="text-muted">Not started</span></div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                @if (Model.Status == "Planned")
+                {
+                    <div class="card-footer">
+                        <form method="post" action="@Url.Action("StartProduction", new { id = Model.Id })" style="display: inline;">
+                            <button type="submit" class="btn btn-success" onclick="return confirm('Start production?')">
+                                <i class="fas fa-play me-1"></i> Start Production
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <!-- Quantity & Yield -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Quantity & Yield</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <small class="text-muted">Planned Quantity</small>
+                            <div class="h5 mb-0">@Model.PlannedQuantity.ToString("N2") @Model.Unit</div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Produced Quantity</small>
+                            <div class="h5 mb-0">
+                                @if (Model.Status == "Completed" || Model.Status == "In Progress")
+                                {
+                                    <strong>@Model.ProducedQuantity.ToString("N2")</strong>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Waste/Loss</small>
+                            <div class="h5 mb-0">
+                                @if (Model.WasteQuantity > 0)
+                                {
+                                    <span class="text-danger">@Model.WasteQuantity.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Yield %</small>
+                            <div class="h5 mb-0">
+                                @if (Model.YieldPercentage > 0)
+                                {
+                                    <span class="@(Model.YieldPercentage >= 95 ? "text-success" : Model.YieldPercentage >= 85 ? "text-info" : "text-warning")">
+                                        @Model.YieldPercentage.ToString("P1")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Status == "In Progress")
+                {
+                    <div class="card-footer">
+                        <form method="post" action="@Url.Action("CloseBatch", new { id = Model.Id })" class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label small">Produced Quantity</label>
+                                <input type="number" class="form-control form-control-sm" name="ProducedQuantity" placeholder="0" step="0.01" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">Waste Quantity</label>
+                                <input type="number" class="form-control form-control-sm" name="WasteQuantity" placeholder="0" step="0.01">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small">&nbsp;</label>
+                                <button type="submit" class="btn btn-info w-100 btn-sm" onclick="return confirm('Complete batch?')">
+                                    <i class="fas fa-check me-1"></i> Complete
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                }
+            </div>
+
+            <!-- Raw Materials -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-leaf me-2"></i>Raw Materials Used</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Material</th>
+                                <th>Lot #</th>
+                                <th>Quantity</th>
+                                <th>Allergen</th>
+                                <th>Used Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Ingredients.Count > 0)
+                            {
+                                @foreach (var ing in Model.Ingredients)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@ing.MaterialName</strong>
+                                            <br><small class="text-muted">@ing.MaterialCode</small>
+                                        </td>
+                                        <td><span class="badge bg-secondary">@ing.LotNumber</span></td>
+                                        <td>@ing.QuantityUsed.ToString("N2") @ing.Unit</td>
+                                        <td>
+                                            @if (ing.AllergenWarning)
+                                            {
+                                                <span class="badge bg-danger"><i class="fas fa-flask me-1"></i>Contains</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>@ing.UsageTime.ToString("HH:mm")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">No raw materials recorded</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Temperature Logs -->
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-thermometer-half me-2"></i>Temperature Monitoring</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Status == "In Progress")
+                    {
+                        <form method="post" action="@Url.Action("RecordTemperature", new { batchId = Model.Id })" class="row g-2 mb-3">
+                            <div class="col-auto">
+                                <input type="number" class="form-control form-control-sm" name="temperature" placeholder="°C" step="0.1" required>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-save me-1"></i> Record
+                                </button>
+                            </div>
+                        </form>
+                        <hr>
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Temperature</th>
+                                    <th>Status</th>
+                                    <th>Recorded By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.TemperatureLogs.Count > 0)
+                                {
+                                    @foreach (var log in Model.TemperatureLogs.OrderByDescending(x => x.LogTime))
+                                    {
+                                        <tr class="@(log.IsWithinRange ? "" : "table-danger")">
+                                            <td>@log.LogTime.ToString("HH:mm:ss")</td>
+                                            <td><strong>@log.Temperature.ToString("N1") °C</strong></td>
+                                            <td>
+                                                @if (log.IsWithinRange)
+                                                {
+                                                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Valid</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger"><i class="fas fa-exclamation me-1"></i>Alert</span>
+                                                }
+                                            </td>
+                                            <td>@log.RecordedBy</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">No temperature logs recorded</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Equipment Status -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Equipment</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>@Model.EquipmentName</strong></p>
+                    <small class="text-muted d-block">Equipment ID: @Model.EquipmentId</small>
+                    <small class="text-muted d-block mb-2">Line: @Model.ProductionLine</small>
+
+                    <div class="alert alert-sm @(ViewBag.EquipmentInspectionStatus == "Passed" ? "alert-success" : "alert-warning") mb-0">
+                        <small>
+                            <i class="fas fa-tools me-1"></i>
+                            <strong>Inspection:</strong> @ViewBag.EquipmentInspectionStatus
+                            @if (ViewBag.LastInspectionDate != null)
+                            {
+                                <br><small>@ViewBag.LastInspectionDate</small>
+                            }
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quality Hold -->
+            <div class="card shadow mb-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Quality</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsOnQualityHold)
+                    {
+                        <div class="alert alert-danger mb-0">
+                            <i class="fas fa-pause-circle me-1"></i>
+                            <strong>ON HOLD</strong>
+                            <br><small>@Model.QualityHoldReason</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <button class="btn btn-sm btn-warning w-100" data-bs-toggle="modal" data-bs-target="#holdModal">
+                            <i class="fas fa-pause-circle me-1"></i> Place on Hold
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Allergen Info -->
+            @if (!string.IsNullOrEmpty(ViewBag.AllergenLabel))
+            {
+                <div class="card shadow mb-3 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-flask me-2"></i>Allergen Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><strong>@Html.Raw(ViewBag.AllergenLabel)</strong></p>
+                        @if (ViewBag.CautionaryStatements != null && ((List<string>)ViewBag.CautionaryStatements).Count > 0)
+                        {
+                            <ul class="mb-0 small">
+                                @foreach (var statement in (List<string>)ViewBag.CautionaryStatements)
+                                {
+                                    <li>@statement</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Notes -->
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <div class="card shadow mb-3">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">@Model.Notes</p>
+                    </div>
+                </div>
+            }
+
+            <!-- Audit Trail -->
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Audit Trail</h5>
+                </div>
+                <div class="card-body small">
+                    <p class="mb-2">
+                        <strong>Created:</strong><br>
+                        @Model.CreatedDate.ToString("yyyy-MM-dd HH:mm")<br>
+                        <span class="text-muted">by @Model.CreatedBy</span>
+                    </p>
+                    @if (Model.LastModifiedDate.HasValue)
+                    {
+                        <p class="mb-0">
+                            <strong>Last Modified:</strong><br>
+                            @Model.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm")<br>
+                            <span class="text-muted">by @Model.LastModifiedBy</span>
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quality Hold Modal -->
+<div class="modal fade" id="holdModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Place Quality Hold</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="@Url.Action("PlaceQualityHold", new { id = Model.Id })">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="holdReason" class="form-label">Hold Reason <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="holdReason" name="reason" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Place Hold</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

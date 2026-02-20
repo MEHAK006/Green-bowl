@@ -1,0 +1,87 @@
+@model GreenBowlFoods.Web.Models.ApiDtos.ForwardTraceResponse
+
+@{
+    ViewData["Title"] = "Traceability";
+    var lotNumber = ViewBag.LotNumber as string;
+    var traceType = ViewBag.TraceType as string ?? "Forward";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🔗 Product Traceability</h2>
+        <a href="/Report" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Reports</a>
+    </div>
+
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label class="form-label">Lot Number</label>
+            <input type="text" name="lotNumber" class="form-control" placeholder="Enter lot number (e.g. SUP20260213001 or 20260213A)" value="@lotNumber" />
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model != null && traceType == "Forward")
+    {
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Forward Trace: Raw Material → Customer</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Source Lot:</strong> @Model.SourceLotNumber</p>
+                <p><strong>Material:</strong> @Model.MaterialName</p>
+                <p><strong>Received:</strong> @Model.ReceivedDate.ToString("yyyy-MM-dd")</p>
+            </div>
+        </div>
+
+        @if (Model.Batches != null && Model.Batches.Count > 0)
+        {
+            @foreach (var batch in Model.Batches)
+            {
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <strong>Batch: @batch.BatchNumber</strong>
+                        <small class="text-muted">@batch.StartTime.ToString("yyyy-MM-dd HH:mm") - @batch.EndTime.ToString("yyyy-MM-dd HH:mm")</small>
+                    </div>
+                    <div class="card-body">
+                        @if (batch.FinishedGoods != null && batch.FinishedGoods.Count > 0)
+                        {
+                            <h6>Finished Goods</h6>
+                            <ul class="list-group list-group-flush mb-2">
+                                @foreach (var fg in batch.FinishedGoods)
+                                {
+                                    <li class="list-group-item">@fg.LotNumber — @fg.QuantityProduced produced — @fg.ProductionDate.ToString("yyyy-MM-dd")</li>
+                                }
+                            </ul>
+                        }
+                        @if (batch.Shipments != null && batch.Shipments.Count > 0)
+                        {
+                            <h6>Shipments</h6>
+                            <ul class="list-group list-group-flush">
+                                @foreach (var shp in batch.Shipments)
+                                {
+                                    <li class="list-group-item">@shp.ShipmentNumber — @shp.Carrier — @shp.ShipmentDate.ToString("yyyy-MM-dd") — @shp.Status</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    }
+    else if (string.IsNullOrEmpty(lotNumber))
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Enter a lot number above to trace a product forward (raw material) or backward (finished goods).
+        </div>
+    }
+</div>

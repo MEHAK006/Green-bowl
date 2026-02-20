@@ -1,0 +1,40 @@
+@model CreateXRayTestViewModel
+
+@{
+    ViewData["Title"] = "Record X-Ray Test";
+}
+
+<div class="container mt-4">
+    <h2>Record X-Ray Test - Batch @Model.BatchId</h2>
+    <hr />
+
+    <form method="post" class="card shadow p-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="BatchId" value="@Model.BatchId" />
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="ForeignObjectDetected" name="ForeignObjectDetected" />
+            <label class="form-check-label" for="ForeignObjectDetected">Foreign Object Detected</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="MetalDetected" name="MetalDetected" />
+            <label class="form-check-label" for="MetalDetected">Metal Detected</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="ShapeConsistent" name="ShapeConsistent" checked />
+            <label class="form-check-label" for="ShapeConsistent">Shape/Size Consistent</label>
+        </div>
+
+        <div class="mb-3">
+            <label for="Notes" class="form-label">Notes</label>
+            <textarea id="Notes" name="Notes" class="form-control" rows="4"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <a href="@Url.Action("Index", "Quality")" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Record Test</button>
+        </div>
+    </form>
+</div>

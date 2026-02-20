@@ -1,0 +1,398 @@
+@model CreateRawMaterialViewModel
+
+@{
+    ViewData["Title"] = "Receive Raw Material";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="fas fa-inbox"></i> Receive Raw Material</h1>
+            <p class="text-muted">Register a new raw material shipment into inventory</p>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (ViewBag.TemperatureMessage != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            <i class="fas fa-thermometer-half"></i> @ViewBag.TemperatureMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <h5 class="alert-heading"><i class="fas fa-exclamation-circle"></i> Please correct the following errors:</h5>
+            <ul class="mb-0">
+                @foreach (var modelState in ViewData.ModelState.Values)
+                {
+                    @foreach (var error in modelState.Errors)
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="needs-validation">
+        <div class="row">
+            <!-- Basic Information -->
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="Name" class="form-label">Material Name *</label>
+                                <input type="text" class="form-control" id="Name" name="Name" 
+                                       asp-for="Name" placeholder="e.g., Organic Tomatoes" required />
+                                <span class="text-danger" asp-validation-for="Name"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Code" class="form-label">Material Code *</label>
+                                <input type="text" class="form-control" id="Code" name="Code" 
+                                       asp-for="Code" placeholder="e.g., MAT-001" required />
+                                <span class="text-danger" asp-validation-for="Code"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="Category" class="form-label">Category *</label>
+                                <select class="form-control" id="Category" name="Category" asp-for="Category" required>
+                                    <option value="">-- Select Category --</option>
+                                    @foreach (var category in ViewBag.AvailableCategories ?? new List<string>())
+                                    {
+                                        <option value="@category">@category</option>
+                                    }
+                                </select>
+                                <span class="text-danger" asp-validation-for="Category"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Unit" class="form-label">Unit *</label>
+                                <input type="text" class="form-control" id="Unit" name="Unit" 
+                                       asp-for="Unit" placeholder="e.g., kg, lb, box" required />
+                                <span class="text-danger" asp-validation-for="Unit"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="InitialQuantity" class="form-label">Initial Quantity *</label>
+                                <input type="number" step="0.01" class="form-control" id="InitialQuantity" 
+                                       name="InitialQuantity" asp-for="InitialQuantity" placeholder="0.00" required />
+                                <span class="text-danger" asp-validation-for="InitialQuantity"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="UnitPrice" class="form-label">Unit Price ($) *</label>
+                                <input type="number" step="0.01" class="form-control" id="UnitPrice" 
+                                       name="UnitPrice" asp-for="UnitPrice" placeholder="0.00" required />
+                                <span class="text-danger" asp-validation-for="UnitPrice"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="ReorderLevel" class="form-label">Reorder Level *</label>
+                                <input type="number" step="0.01" class="form-control" id="ReorderLevel" 
+                                       name="ReorderLevel" asp-for="ReorderLevel" placeholder="0.00" required />
+                                <small class="form-text text-muted">Minimum quantity to trigger reorder</small>
+                                <span class="text-danger" asp-validation-for="ReorderLevel"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="StorageLocation" class="form-label">Storage Location *</label>
+                                <input type="text" class="form-control" id="StorageLocation" name="StorageLocation" 
+                                       asp-for="StorageLocation" placeholder="e.g., Cooler A, Shelf 3" required />
+                                <span class="text-danger" asp-validation-for="StorageLocation"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supplier Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-truck"></i> Supplier Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="Supplier" class="form-label">Supplier Name *</label>
+                                <input type="text" class="form-control" id="Supplier" name="Supplier" 
+                                       asp-for="Supplier" placeholder="e.g., Fresh Farms Inc." required />
+                                <span class="text-danger" asp-validation-for="Supplier"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="SupplierCode" class="form-label">Supplier Code</label>
+                                <input type="text" class="form-control" id="SupplierCode" name="SupplierCode" 
+                                       asp-for="SupplierCode" placeholder="e.g., SUP-001" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="InvoiceNumber" class="form-label">Invoice Number *</label>
+                                <input type="text" class="form-control" id="InvoiceNumber" name="InvoiceNumber" 
+                                       asp-for="InvoiceNumber" placeholder="e.g., INV-2024-001" required />
+                                <span class="text-danger" asp-validation-for="InvoiceNumber"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="ReceivedDate" class="form-label">Received Date *</label>
+                                <input type="date" class="form-control" id="ReceivedDate" name="ReceivedDate" 
+                                       asp-for="ReceivedDate" required />
+                                <span class="text-danger" asp-validation-for="ReceivedDate"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature & Storage -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-thermometer-half"></i> Temperature & Storage</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="TemperatureType" class="form-label">Temperature Type</label>
+                                <select class="form-control" id="TemperatureType" name="TemperatureType" asp-for="TemperatureType">
+                                    <option value="">-- Not Applicable --</option>
+                                    @foreach (var tempType in ViewBag.AvailableTemperatureTypes ?? new List<string>())
+                                    {
+                                        <option value="@tempType">@tempType</option>
+                                    }
+                                </select>
+                                <small class="form-text text-muted">
+                                    <strong>Ambient:</strong> 10-30°C | 
+                                    <strong>Refrigerated:</strong> 1-4°C | 
+                                    <strong>Frozen:</strong> ≤-18°C
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="StorageTemperature" class="form-label">Current Temperature (°C)</label>
+                                <input type="number" step="0.1" class="form-control" id="StorageTemperature" 
+                                       name="StorageTemperature" asp-for="StorageTemperature" placeholder="e.g., 3.5" />
+                                <span class="text-danger" asp-validation-for="StorageTemperature"></span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" role="alert" id="temperatureWarning" style="display:none;">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>Temperature Warning:</strong>
+                            <span id="temperatureWarningText"></span>
+                        </div>
+
+                        <p class="text-muted small">
+                            <i class="fas fa-info-circle"></i> 
+                            Temperature will be validated when you fill in both the temperature type and current temperature.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Allergen Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Allergen Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Select all allergens present or potentially present in this material:</p>
+                        <div class="row">
+                            @foreach (var allergen in ViewBag.AvailableAllergens ?? new List<string>())
+                            {
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="@allergen" 
+                                               id="allergen_@allergen" name="SelectedAllergens" />
+                                        <label class="form-check-label" for="allergen_@allergen">
+                                            @allergen
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lot & Batch Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-barcode"></i> Lot & Batch Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="LotNumber" class="form-label">Lot Number</label>
+                                <input type="text" class="form-control" id="LotNumber" name="LotNumber" 
+                                       asp-for="LotNumber" placeholder="e.g., 145A" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="BatchNumber" class="form-label">Batch Number</label>
+                                <input type="text" class="form-control" id="BatchNumber" name="BatchNumber" 
+                                       asp-for="BatchNumber" placeholder="e.g., B001" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ExpiryDate" class="form-label">Expiry Date</label>
+                                <input type="date" class="form-control" id="ExpiryDate" name="ExpiryDate" 
+                                       asp-for="ExpiryDate" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-sticky-note"></i> Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" id="Notes" name="Notes" asp-for="Notes" 
+                                  rows="4" placeholder="Any additional notes or observations..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Panel -->
+            <div class="col-md-4">
+                <div class="card position-sticky" style="top: 20px;">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Checklist</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="check1" />
+                            <label class="form-check-label" for="check1">
+                                Basic information filled
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="check2" />
+                            <label class="form-check-label" for="check2">
+                                Supplier details confirmed
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="check3" />
+                            <label class="form-check-label" for="check3">
+                                Temperature validated <span id="tempStatus"></span>
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="check4" />
+                            <label class="form-check-label" for="check4">
+                                Allergens declared
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="check5" />
+                            <label class="form-check-label" for="check5">
+                                Lot/Batch info recorded
+                            </label>
+                        </div>
+
+                        <hr />
+
+                        <h6>Estimated Value</h6>
+                        <p class="fs-5">$<span id="estimatedValue">0.00</span></p>
+
+                        <hr />
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check-circle"></i> Receive Material
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-undo"></i> Cancel
+                            </a>
+                        </div>
+
+                        <div class="alert alert-info mt-3 small">
+                            <i class="fas fa-lightbulb"></i>
+                            <strong>Tip:</strong> All fields marked with * are required. Temperature will be validated automatically.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Temperature validation
+    const tempType = document.getElementById('TemperatureType');
+    const tempValue = document.getElementById('StorageTemperature');
+    const tempWarning = document.getElementById('temperatureWarning');
+    const tempWarningText = document.getElementById('temperatureWarningText');
+    const tempStatus = document.getElementById('tempStatus');
+
+    function validateTemperature() {
+        if (!tempType.value || !tempValue.value) return;
+
+        const temp = parseFloat(tempValue.value);
+        let isValid = true;
+        let message = '';
+
+        switch(tempType.value) {
+            case 'Ambient':
+                if (temp < 10 || temp > 30) {
+                    isValid = false;
+                    message = `Temperature ${temp}°C is outside ambient range (10-30°C)`;
+                } else {
+                    message = `✓ Valid ambient temperature`;
+                }
+                break;
+            case 'Refrigerated':
+                if (temp < 1 || temp > 4) {
+                    isValid = false;
+                    message = `Temperature ${temp}°C is outside refrigerated range (1-4°C)`;
+                } else {
+                    message = `✓ Valid refrigerated temperature`;
+                }
+                break;
+            case 'Frozen':
+                if (temp > -18) {
+                    isValid = false;
+                    message = `Temperature ${temp}°C exceeds frozen limit (≤ -18°C)`;
+                } else {
+                    message = `✓ Valid frozen temperature`;
+                }
+                break;
+        }
+
+        if (isValid) {
+            tempWarning.style.display = 'none';
+            tempStatus.innerHTML = '✓';
+            tempStatus.className = 'text-success';
+        } else {
+            tempWarning.style.display = 'block';
+            tempWarningText.textContent = message;
+            tempStatus.innerHTML = '❌';
+            tempStatus.className = 'text-danger';
+        }
+    }
+
+    tempType.addEventListener('change', validateTemperature);
+    tempValue.addEventListener('change', validateTemperature);
+
+    // Estimated value calculation
+    const quantity = document.getElementById('InitialQuantity');
+    const unitPrice = document.getElementById('UnitPrice');
+    const estimatedValue = document.getElementById('estimatedValue');
+
+    function updateEstimatedValue() {
+        const qty = parseFloat(quantity.value) || 0;
+        const price = parseFloat(unitPrice.value) || 0;
+        const total = (qty * price).toFixed(2);
+        estimatedValue.textContent = total;
+    }
+
+    quantity.addEventListener('change', updateEstimatedValue);
+    unitPrice.addEventListener('change', updateEstimatedValue);
+});
+</script>

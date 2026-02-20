@@ -1,0 +1,392 @@
+@model EditRawMaterialViewModel
+
+@{
+    ViewData["Title"] = "Edit Raw Material";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="fas fa-edit"></i> Edit Raw Material</h1>
+            <p class="text-muted">Update raw material information and settings</p>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <h5 class="alert-heading"><i class="fas fa-exclamation-circle"></i> Please correct the following errors:</h5>
+            <ul class="mb-0">
+                @foreach (var modelState in ViewData.ModelState.Values)
+                {
+                    @foreach (var error in modelState.Errors)
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="needs-validation">
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-md-8">
+                <!-- Basic Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="Name" class="form-label">Material Name</label>
+                                <input type="text" class="form-control" id="Name" name="Name" 
+                                       asp-for="Name" readonly />
+                                <small class="text-muted">This field cannot be changed</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Code" class="form-label">Material Code</label>
+                                <input type="text" class="form-control" id="Code" name="Code" 
+                                       asp-for="Code" readonly />
+                                <small class="text-muted">This field cannot be changed</small>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="Category" class="form-label">Category</label>
+                                <input type="text" class="form-control" id="Category" name="Category" 
+                                       asp-for="Category" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Unit" class="form-label">Unit</label>
+                                <input type="text" class="form-control" id="Unit" name="Unit" 
+                                       asp-for="Unit" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Management -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-warehouse"></i> Inventory Management</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="Quantity" class="form-label">Current Quantity *</label>
+                                <input type="number" step="0.01" class="form-control" id="Quantity" 
+                                       name="Quantity" asp-for="Quantity" required />
+                                <small class="text-muted">Current stock level</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="UnitPrice" class="form-label">Unit Price ($) *</label>
+                                <input type="number" step="0.01" class="form-control" id="UnitPrice" 
+                                       name="UnitPrice" asp-for="UnitPrice" required />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="ReorderLevel" class="form-label">Reorder Level *</label>
+                                <input type="number" step="0.01" class="form-control" id="ReorderLevel" 
+                                       name="ReorderLevel" asp-for="ReorderLevel" required />
+                                <small class="text-muted">Minimum quantity to trigger reorder alert</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="StorageLocation" class="form-label">Storage Location *</label>
+                                <input type="text" class="form-control" id="StorageLocation" name="StorageLocation" 
+                                       asp-for="StorageLocation" required />
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6>Stock Information</h6>
+                            <p class="mb-1">
+                                Current Value: <strong>$@(Model.Quantity * Model.UnitPrice).ToString("F2")</strong>
+                            </p>
+                            @if (Model.Quantity <= Model.ReorderLevel)
+                            {
+                                <p class="text-danger mb-0">
+                                    <i class="fas fa-exclamation-triangle"></i> 
+                                    Stock is below reorder level (@Model.ReorderLevel @Model.Unit)
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature & Storage -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-thermometer-half"></i> Temperature & Storage</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="TemperatureType" class="form-label">Temperature Type</label>
+                                <select class="form-control" id="TemperatureType" name="TemperatureType" asp-for="TemperatureType">
+                                    <option value="">-- Not Applicable --</option>
+                                    @foreach (var tempType in ViewBag.AvailableTemperatureTypes ?? new List<string>())
+                                    {
+                                        <option value="@tempType">@tempType</option>
+                                    }
+                                </select>
+                                <small class="form-text text-muted">
+                                    Ambient (10-30°C) | Refrigerated (1-4°C) | Frozen (≤-18°C)
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="StorageTemperature" class="form-label">Current Temperature (°C)</label>
+                                <input type="number" step="0.1" class="form-control" id="StorageTemperature" 
+                                       name="StorageTemperature" asp-for="StorageTemperature" />
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" role="alert" id="temperatureWarning" style="display:none;">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>Temperature Warning:</strong>
+                            <span id="temperatureWarningText"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shelf Life -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-calendar"></i> Shelf Life</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="ExpiryDate" class="form-label">Expiry Date</label>
+                            <input type="date" class="form-control" id="ExpiryDate" name="ExpiryDate" 
+                                   asp-for="ExpiryDate" />
+                            @if (Model.ExpiryDate.HasValue)
+                            {
+                                var daysLeft = (int)(Model.ExpiryDate.Value - DateTime.Today).TotalDays;
+                                if (daysLeft <= 0)
+                                {
+                                    <small class="text-danger">EXPIRED - This material cannot be used</small>
+                                }
+                                else if (daysLeft <= 7)
+                                {
+                                    <small class="text-warning">Only @daysLeft days remaining - Use urgently</small>
+                                }
+                                else
+                                {
+                                    <small class="text-success">@daysLeft days remaining</small>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QC Hold Status -->
+                <div class="card mb-4">
+                    <div class="card-header @(Model.IsOnQCHold ? "bg-danger" : "bg-light") text-white">
+                        <h5 class="mb-0"><i class="fas fa-pause-circle"></i> QC Hold Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="IsOnQCHold" name="IsOnQCHold" 
+                                   asp-for="IsOnQCHold" />
+                            <label class="form-check-label" for="IsOnQCHold">
+                                Place/Keep on QC Hold
+                            </label>
+                        </div>
+
+                        <div id="qcHoldDetails" style="@(Model.IsOnQCHold ? "" : "display:none;")">
+                            <div class="mb-3">
+                                <label for="QCHoldReason" class="form-label">Hold Reason</label>
+                                <textarea class="form-control" id="QCHoldReason" name="QCHoldReason" 
+                                          asp-for="QCHoldReason" rows="2" 
+                                          placeholder="e.g., Awaiting lab results, Failed initial inspection..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="ExpectedReleaseDate" class="form-label">Expected Release Date</label>
+                                <input type="date" class="form-control" id="ExpectedReleaseDate" 
+                                       name="ExpectedReleaseDate" asp-for="ExpectedReleaseDate" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Allergen Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Allergen Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Select all allergens present in this material:</p>
+                        <div class="row">
+                            @foreach (var allergen in ViewBag.AvailableAllergens ?? new List<string>())
+                            {
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="@allergen" 
+                                               id="allergen_@allergen" name="SelectedAllergens" />
+                                        <label class="form-check-label" for="allergen_@allergen">
+                                            @allergen
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-sticky-note"></i> Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" id="Notes" name="Notes" asp-for="Notes" 
+                                  rows="4" placeholder="Any additional notes..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="d-grid gap-2 mb-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Cancel
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-md-4">
+                <!-- Material Summary -->
+                <div class="card position-sticky" style="top: 20px;">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-muted">Name</h6>
+                        <p class="fs-6 mb-3">@Model.Name</p>
+
+                        <h6 class="text-muted">Code</h6>
+                        <p class="fs-6 mb-3">@Model.Code</p>
+
+                        <h6 class="text-muted">Current Quantity</h6>
+                        <p class="fs-6 mb-3">
+                            @Model.Quantity @Model.Unit
+                            @if (Model.Quantity <= Model.ReorderLevel)
+                            {
+                                <span class="badge bg-danger">Low Stock</span>
+                            }
+                        </p>
+
+                        <h6 class="text-muted">Total Value</h6>
+                        <p class="fs-5 text-success fw-bold mb-3">
+                            $@(Model.Quantity * Model.UnitPrice).ToString("F2")
+                        </p>
+
+                        @if (Model.ExpiryDate.HasValue)
+                        {
+                            <h6 class="text-muted">Expiry Date</h6>
+                            <p class="fs-6 mb-3">
+                                @Model.ExpiryDate?.ToString("MM/dd/yyyy")
+                                @{
+                                    var daysLeft = (int)(Model.ExpiryDate.Value - DateTime.Today).TotalDays;
+                                }
+                                @if (daysLeft <= 0)
+                                {
+                                    <span class="badge bg-danger">Expired</span>
+                                }
+                                else if (daysLeft <= 7)
+                                {
+                                    <span class="badge bg-warning">@daysLeft days</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">@daysLeft days</span>
+                                }
+                            </p>
+                        }
+
+                        @if (Model.IsOnQCHold)
+                        {
+                            <div class="alert alert-danger">
+                                <i class="fas fa-pause-circle"></i> 
+                                <strong>On QC Hold</strong>
+                            </div>
+                        }
+
+                        <hr />
+
+                        <p class="small text-muted">
+                            All changes will be saved to the system. Make sure all information is accurate before saving.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // QC Hold toggle
+    const qcHoldCheckbox = document.getElementById('IsOnQCHold');
+    const qcHoldDetails = document.getElementById('qcHoldDetails');
+    
+    qcHoldCheckbox.addEventListener('change', function() {
+        qcHoldDetails.style.display = this.checked ? 'block' : 'none';
+    });
+
+    // Temperature validation
+    const tempType = document.getElementById('TemperatureType');
+    const tempValue = document.getElementById('StorageTemperature');
+    const tempWarning = document.getElementById('temperatureWarning');
+    const tempWarningText = document.getElementById('temperatureWarningText');
+
+    function validateTemperature() {
+        if (!tempType.value || !tempValue.value) return;
+
+        const temp = parseFloat(tempValue.value);
+        let isValid = true;
+        let message = '';
+
+        switch(tempType.value) {
+            case 'Ambient':
+                if (temp < 10 || temp > 30) {
+                    isValid = false;
+                    message = `Temperature ${temp}°C is outside ambient range (10-30°C)`;
+                }
+                break;
+            case 'Refrigerated':
+                if (temp < 1 || temp > 4) {
+                    isValid = false;
+                    message = `Temperature ${temp}°C is outside refrigerated range (1-4°C)`;
+                }
+                break;
+            case 'Frozen':
+                if (temp > -18) {
+                    isValid = false;
+                    message = `Temperature ${temp}°C exceeds frozen limit (≤ -18°C)`;
+                }
+                break;
+        }
+
+        if (isValid) {
+            tempWarning.style.display = 'none';
+        } else {
+            tempWarning.style.display = 'block';
+            tempWarningText.textContent = message;
+        }
+    }
+
+    tempType.addEventListener('change', validateTemperature);
+    tempValue.addEventListener('change', validateTemperature);
+});
+</script>

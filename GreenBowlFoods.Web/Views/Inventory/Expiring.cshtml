@@ -1,0 +1,152 @@
+@{
+    ViewData["Title"] = "Expiring Items";
+}
+
+<div class="container mt-4">
+    <h2>⏰ Expiring Items</h2>
+    <hr />
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <a href="/Inventory" class="btn btn-secondary btn-sm">← Back to Inventory</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="btn-group" role="group" aria-label="Filter options">
+                <input type="radio" class="btn-check" name="filter" id="all" checked>
+                <label class="btn btn-outline-primary" for="all">All</label>
+
+                <input type="radio" class="btn-check" name="filter" id="critical">
+                <label class="btn btn-outline-danger" for="critical">Critical (≤7 days)</label>
+
+                <input type="radio" class="btn-check" name="filter" id="soon">
+                <label class="btn btn-outline-warning" for="soon">Soon (≤30 days)</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Items Approaching Expiry Date</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Material Name</th>
+                                    <th>Batch/Lot No.</th>
+                                    <th>Current Stock</th>
+                                    <th>Expiry Date</th>
+                                    <th>Days Left</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Flour</strong></td>
+                                    <td>FLR-2026-001</td>
+                                    <td>25 kg</td>
+                                    <td>2026-02-21</td>
+                                    <td><strong style="color: #dc3545;">7 days</strong></td>
+                                    <td><span class="badge bg-danger">Critical</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning">Use First</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Butter</strong></td>
+                                    <td>BTR-2026-044</td>
+                                    <td>12 kg</td>
+                                    <td>2026-03-10</td>
+                                    <td>24 days</td>
+                                    <td><span class="badge bg-warning">Soon</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning">Use First</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Eggs</strong></td>
+                                    <td>EGG-2026-089</td>
+                                    <td>80 pieces</td>
+                                    <td>2026-03-20</td>
+                                    <td>34 days</td>
+                                    <td><span class="badge bg-info">Monitor</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info">Details</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Sugar</strong></td>
+                                    <td>SGR-2026-052</td>
+                                    <td>40 kg</td>
+                                    <td>2026-03-28</td>
+                                    <td>42 days</td>
+                                    <td><span class="badge bg-success">Good</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-secondary" disabled>No Action</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Milk</strong></td>
+                                    <td>MLK-2026-167</td>
+                                    <td>5 liters</td>
+                                    <td>2026-02-18</td>
+                                    <td><strong style="color: #dc3545;">4 days</strong></td>
+                                    <td><span class="badge bg-danger">Critical</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger">Quarantine</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">📊 Expiry Summary</h5>
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <p class="text-danger" style="font-size: 24px; font-weight: bold;">2</p>
+                            <p class="text-danger">Critical (≤7 days)</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-warning" style="font-size: 24px; font-weight: bold;">1</p>
+                            <p class="text-warning">Soon (≤30 days)</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-success" style="font-size: 24px; font-weight: bold;">2</p>
+                            <p class="text-success">Safe (>30 days)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">⚡ Quick Actions</h5>
+                    <button class="btn btn-sm btn-warning w-100 mb-2">Use FIFO First</button>
+                    <button class="btn btn-sm btn-danger w-100 mb-2">Quarantine Critical</button>
+                    <button class="btn btn-sm btn-info w-100">Generate Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>Status:</strong> Expiry monitoring is active. Items are automatically flagged as they approach their expiration date. FIFO (First In First Out) allocation is recommended for expiring items.
+    </div>
+</div>

@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Shipment Management";
+}
+
+<div class="container mt-4">
+    <h2>🚚 Shipment Management</h2>
+    <hr />
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Inbound Shipments</h5>
+                    <p class="card-text">Manage incoming raw materials</p>
+                    <a href="/Shipment/Inbound" class="btn btn-primary btn-sm">Go</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Outbound Shipments</h5>
+                    <p class="card-text">Manage customer deliveries</p>
+                    <a href="/Shipment/Outbound" class="btn btn-success btn-sm">Go</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>Coming Soon:</strong> Complete shipment management with inbound/outbound tracking, carrier management, inspection checklists, and BOL generation.
+    </div>
+</div>

@@ -1,0 +1,145 @@
+@model QualityViewModel
+
+@{
+    ViewData["Title"] = "Quality Details";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>@Model.ProductName</h1>
+            <p class="text-muted">Batch: <strong>@Model.BatchNumber</strong></p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.XRayMessage))
+    {
+        <div class="alert alert-warning">@ViewBag.XRayMessage</div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3 shadow">
+                <div class="card-header bg-light">X-Ray</div>
+                <div class="card-body">
+                    <p><strong>Result:</strong> @Model.XRayStatus</p>
+                    <p><strong>Foreign Object Detected:</strong> @(Model.ForeignObjectDetected ? "Yes" : "No")</p>
+                    <p><strong>Metal Detected:</strong> @(Model.MetalDetected ? "Yes" : "No")</p>
+                    <p><strong>Shape/Size Consistent:</strong> @(Model.ShapeConsistent ? "Yes" : "No")</p>
+                    <p><strong>Technician:</strong> @Model.XRayTechnician</p>
+                    <p><strong>Date:</strong> @Model.XRayTestDate?.ToString("yyyy-MM-dd HH:mm")</p>
+                </div>
+            </div>
+
+            <div class="card mb-3 shadow">
+                <div class="card-header bg-light">CCP Records</div>
+                <div class="card-body">
+                    @if (Model.CCPRecords.Count > 0)
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>CCP</th>
+                                    <th>Measured</th>
+                                    <th>Limit</th>
+                                    <th>Status</th>
+                                    <th>Recorded</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in Model.CCPRecords)
+                                {
+                                    <tr class="@(c.IsAcceptable ? "" : "table-danger")">
+                                        <td>@c.CCPName</td>
+                                        <td>@c.MeasuredValue</td>
+                                        <td>@c.CriticalLimit</td>
+                                        <td>@(c.IsAcceptable ? "Acceptable" : "Corrective Action")</td>
+                                        <td>@c.RecordedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No CCP records</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-3 shadow">
+                <div class="card-header bg-light">Sensory</div>
+                <div class="card-body">
+                    <p><strong>Appearance:</strong> @Model.AppearanceRating</p>
+                    <p><strong>Odor:</strong> @Model.OdorRating</p>
+                    <p><strong>Texture:</strong> @Model.TextureRating</p>
+                    <p><strong>Taste:</strong> @Model.TasteRating</p>
+                    <p><strong>Notes:</strong> @Model.SensoryNotes</p>
+                </div>
+            </div>
+
+            <div class="card mb-3 shadow">
+                <div class="card-header bg-light">Microbiology</div>
+                <div class="card-body">
+                    <p><strong>Pathogen Screening:</strong> @Model.PathogenScreening</p>
+                    <p><strong>Total Plate Count:</strong> @(Model.TotalPlateCount?.ToString() ?? "-")</p>
+                    <p><strong>Microbial Status:</strong> @Model.MicrobialStatus</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3 shadow">
+                <div class="card-header bg-light">Summary</div>
+                <div class="card-body">
+                    <p><strong>Overall:</strong> @Model.OverallResult</p>
+                    <p><strong>QC Approved By:</strong> @Model.ApprovedBy</p>
+                    <p><strong>Approval Date:</strong> @Model.ApprovalDate?.ToString("yyyy-MM-dd HH:mm")</p>
+                    <p><strong>Hold:</strong> @(Model.OverallResult == "Hold" ? "Yes" : "No")</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewBag.AllergenLabel))
+            {
+                <div class="card mb-3 border-danger shadow">
+                    <div class="card-header bg-danger text-white">Allergen Info</div>
+                    <div class="card-body">
+                        @Html.Raw(ViewBag.AllergenLabel)
+                        @if (ViewBag.LabelVerified != null && (bool)ViewBag.LabelVerified)
+                        {
+                            <div class="text-success mt-2">Label verified</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="card mb-3 shadow">
+                <div class="card-header bg-light">Actions</div>
+                <div class="card-body d-grid gap-2">
+                    <a href="@Url.Action("RecordXRayTest", new { batchId = Model.Id })" class="btn btn-primary">Record X-Ray Test</a>
+                    <a href="@Url.Action("RecordCCP", new { batchId = Model.Id })" class="btn btn-warning">Record CCP</a>
+                    <a href="@Url.Action("RecordSensoryTest", new { batchId = Model.Id })" class="btn btn-info">Record Sensory</a>
+                    <form method="post" action="@Url.Action("ApproveQuality", new { id = Model.Id })">
+                        <input type="hidden" name="OverallResult" value="Pass" />
+                        <button type="submit" class="btn btn-success">Approve QC</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-light">Audit</div>
+                <div class="card-body small">
+                    <p><strong>Created:</strong><br />@Model.CreatedDate.ToString("yyyy-MM-dd HH:mm")<br /><span class="text-muted">@Model.CreatedBy</span></p>
+                    @if (Model.LastModifiedDate.HasValue)
+                    {
+                        <p><strong>Modified:</strong><br />@Model.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm")<br /><span class="text-muted">@Model.LastModifiedBy</span></p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

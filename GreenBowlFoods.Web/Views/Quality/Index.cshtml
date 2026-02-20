@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Quality Control";
+}
+
+<div class="container mt-4">
+    <h2>✅ Quality Assurance</h2>
+    <hr />
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">X-Ray Check</h5>
+                    <p class="card-text">Perform X-ray inspections (1.2mm, 1.5mm, 2.0mm)</p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openForBatch('RecordXRayTest')">Go</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">CCP Monitoring</h5>
+                    <p class="card-text">Record Critical Control Points</p>
+                    <button type="button" class="btn btn-warning btn-sm" onclick="openForBatch('RecordCCP')">Go</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Quality Test</h5>
+                    <p class="card-text">Various quality tests and checks</p>
+                    <button type="button" class="btn btn-info btn-sm" onclick="openForBatch('RecordSensoryTest')">Go</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <strong>Coming Soon:</strong> Comprehensive quality management including X-ray checks, CCP monitoring, quality testing, holds, and releases.
+    </div>
+</div>
+
+    <script>
+        function openForBatch(action) {
+            var batchId = prompt('Enter Production Batch ID to record this test:');
+            if (batchId && !isNaN(batchId)) {
+                var url = '/Quality/' + action + '?batchId=' + encodeURIComponent(batchId);
+                window.location.href = url;
+            } else if (batchId !== null) {
+                alert('Please enter a valid numeric Batch ID.');
+            }
+        }
+    </script>

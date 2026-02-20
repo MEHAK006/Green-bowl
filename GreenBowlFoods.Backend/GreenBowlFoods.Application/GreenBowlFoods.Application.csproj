@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GreenBowlFoods.Domain\GreenBowlFoods.Domain.csproj" />
+    <ProjectReference Include="..\GreenBowlFoods.Infrastructure\GreenBowlFoods.Infrastructure.csproj" />
+    <ProjectReference Include="..\GreenBowlFoods.Common\GreenBowlFoods.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

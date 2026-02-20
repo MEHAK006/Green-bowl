@@ -1,0 +1,118 @@
+@{
+    ViewData["Title"] = "Receive Inventory";
+    var materials = ViewBag.AvailableMaterials as IEnumerable<GreenBowlFoods.Web.Models.Inventory.MaterialViewModel> ?? new List<GreenBowlFoods.Web.Models.Inventory.MaterialViewModel>();
+    var preselectedId = ViewBag.PreselectedMaterialId as int?;
+}
+
+<div class="container mt-4">
+    <h2>📦 Receive Inventory</h2>
+    <hr />
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <a href="/Inventory" class="btn btn-secondary btn-sm">← Back to Inventory</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors?.Count > 0)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @ViewData.ModelState[""].Errors[0].ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Receive New Shipment</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Receive" asp-controller="Inventory" method="post">
+                        <div class="mb-3">
+                            <label for="MaterialId" class="form-label">Raw Material</label>
+                            <select class="form-control" id="MaterialId" name="MaterialId" required>
+                                <option value="">Select a raw material...</option>
+                                @foreach (var m in materials)
+                                {
+                                    <option value="@m.MaterialId" @(preselectedId == m.MaterialId ? "selected" : "")>@m.MaterialName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="InboundShipmentId" class="form-label">Supplier ID</label>
+                            <input type="number" class="form-control" id="InboundShipmentId" name="InboundShipmentId" value="1" min="1" required title="Backend uses this as Supplier ID" />
+                            <small class="text-muted">Enter the supplier ID (used for inventory tracking)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="LotNumber" class="form-label">Batch/Lot Number</label>
+                            <input type="text" class="form-control" id="LotNumber" name="LotNumber" placeholder="e.g. LOT-001" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Quantity" class="form-label">Quantity</label>
+                            <input type="number" class="form-control" id="Quantity" name="Quantity" placeholder="Enter quantity" min="0" step="0.01" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="StorageLocation" class="form-label">Storage Location</label>
+                            <input type="text" class="form-control" id="StorageLocation" name="StorageLocation" placeholder="e.g. Warehouse A - Rack 1" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ManufactureDate" class="form-label">Manufacture / Shipment Date</label>
+                            <input type="date" class="form-control" id="ManufactureDate" name="ManufactureDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ExpiryDate" class="form-label">Expiry Date</label>
+                            <input type="date" class="form-control" id="ExpiryDate" name="ExpiryDate" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ReceivedTemperature" class="form-label">Received Temperature (°C)</label>
+                            <input type="number" step="0.1" class="form-control" id="ReceivedTemperature" name="ReceivedTemperature" placeholder="Optional" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Record Receipt</button>
+                        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">ℹ️ Instructions</h5>
+                    <p class="small mb-2"><strong>Receiving Process:</strong></p>
+                    <ul class="small">
+                        <li>Select the raw material and enter supplier ID</li>
+                        <li>Check quantity and condition of items</li>
+                        <li>Record expiry dates accurately</li>
+                        <li>Use a unique lot number for tracking</li>
+                        <li>Submit to update inventory via API</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var preselected = @(preselectedId.HasValue ? preselectedId.Value : 0);
+    if (preselected && document.getElementById('MaterialId')) {
+        document.getElementById('MaterialId').value = preselected;
+    }
+});
+</script>

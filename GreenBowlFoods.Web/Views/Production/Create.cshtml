@@ -1,0 +1,307 @@
+@model CreateBatchViewModel
+
+@{
+    ViewData["Title"] = "Create Production Batch";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-plus-circle fa-2x text-success"></i>
+                <div>
+                    <h1 class="mb-0">Create Production Batch</h1>
+                    <p class="text-muted mb-0">Schedule and configure a new production batch</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form method="post" class="card shadow">
+                @Html.AntiForgeryToken()
+
+                <!-- Basic Information -->
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Basic Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="ProductId" class="form-label">Product <span class="text-danger">*</span></label>
+                            <select class="form-select" id="ProductId" name="ProductId" required>
+                                <option value="">-- Select Product --</option>
+                                @if (ViewBag.Products != null)
+                                {
+                                    @foreach (var product in ViewBag.Products)
+                                    {
+                                        <option value="@product.Id">@product.Name</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.ProductId)
+                        </div>
+                        <div class="col-md-6">
+                            <label for="PlannedQuantity" class="form-label">Planned Quantity <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="PlannedQuantity" name="PlannedQuantity" step="0.01" required>
+                            @Html.ValidationMessageFor(m => m.PlannedQuantity)
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label for="Unit" class="form-label">Unit <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="Unit" name="Unit" value="KG" required>
+                            @Html.ValidationMessageFor(m => m.Unit)
+                        </div>
+                        <div class="col-md-6">
+                            <label for="Priority" class="form-label">Priority</label>
+                            <select class="form-select" id="Priority" name="Priority">
+                                <option value="Low">Low</option>
+                                <option value="Normal" selected>Normal</option>
+                                <option value="High">High</option>
+                                <option value="Rush">Rush</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule -->
+                <div class="card-header bg-info text-white mt-2">
+                    <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Schedule</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="ScheduledStart" class="form-label">Scheduled Start <span class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control" id="ScheduledStart" name="ScheduledStart" required>
+                            @Html.ValidationMessageFor(m => m.ScheduledStart)
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ScheduledEnd" class="form-label">Scheduled End <span class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control" id="ScheduledEnd" name="ScheduledEnd" required>
+                            @Html.ValidationMessageFor(m => m.ScheduledEnd)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Production Line & Equipment -->
+                <div class="card-header bg-success text-white mt-2">
+                    <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Equipment & Line</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="ProductionLine" class="form-label">Production Line <span class="text-danger">*</span></label>
+                            <select class="form-select" id="ProductionLine" name="ProductionLine" required>
+                                <option value="">-- Select Line --</option>
+                                @if (ViewBag.ProductionLines != null)
+                                {
+                                    @foreach (var line in ViewBag.ProductionLines)
+                                    {
+                                        <option value="@line">@line</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.ProductionLine)
+                        </div>
+                        <div class="col-md-4">
+                            <label for="Shift" class="form-label">Shift <span class="text-danger">*</span></label>
+                            <select class="form-select" id="Shift" name="Shift" required>
+                                <option value="">-- Select Shift --</option>
+                                @if (ViewBag.Shifts != null)
+                                {
+                                    @foreach (var shift in ViewBag.Shifts)
+                                    {
+                                        <option value="@shift">Shift @shift</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.Shift)
+                        </div>
+                        <div class="col-md-4">
+                            <label for="EquipmentId" class="form-label">Equipment <span class="text-danger">*</span></label>
+                            <select class="form-select" id="EquipmentId" name="EquipmentId" required>
+                                <option value="">-- Select Equipment --</option>
+                                @if (ViewBag.Equipment != null)
+                                {
+                                    @foreach (var eq in ViewBag.Equipment)
+                                    {
+                                        <option value="@eq.Id">@eq.Name</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.EquipmentId)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personnel -->
+                <div class="card-header bg-warning text-dark mt-2">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Personnel</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="OperatorId" class="form-label">Operator <span class="text-danger">*</span></label>
+                            <select class="form-select" id="OperatorId" name="OperatorId" required>
+                                <option value="">-- Select Operator --</option>
+                                @if (ViewBag.Operators != null)
+                                {
+                                    @foreach (var op in ViewBag.Operators)
+                                    {
+                                        <option value="@op.Id">@op.Name</option>
+                                    }
+                                }
+                            </select>
+                            @Html.ValidationMessageFor(m => m.OperatorId)
+                        </div>
+                        <div class="col-md-6">
+                            <label for="SupervisorId" class="form-label">Supervisor</label>
+                            <select class="form-select" id="SupervisorId" name="SupervisorId">
+                                <option value="">-- Optional --</option>
+                                @if (ViewBag.Supervisors != null)
+                                {
+                                    @foreach (var sup in ViewBag.Supervisors)
+                                    {
+                                        <option value="@sup.Id">@sup.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raw Materials -->
+                <div class="card-header bg-secondary text-white mt-2">
+                    <h5 class="mb-0"><i class="fas fa-leaf me-2"></i>Raw Materials</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb me-2"></i>Select raw materials to be used in this batch
+                    </div>
+                    <div id="ingredientsContainer">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addIngredientBtn">
+                            <i class="fas fa-plus me-1"></i> Add Raw Material
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="card-header bg-light mt-2">
+                    <h5 class="mb-0"><i class="fas fa-sticky-note me-2"></i>Notes</h5>
+                </div>
+                <div class="card-body">
+                    <label for="Notes" class="form-label">Production Notes</label>
+                    <textarea class="form-control" id="Notes" name="Notes" rows="4" placeholder="Enter any special instructions or notes..."></textarea>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="card-footer bg-light">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i> Create Batch
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Checklist -->
+            <div class="card shadow mb-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-check-list me-2"></i>Checklist</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check1">
+                        <label class="form-check-label" for="check1">Product selected</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check2">
+                        <label class="form-check-label" for="check2">Schedule configured</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check3">
+                        <label class="form-check-label" for="check3">Equipment assigned</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="check4">
+                        <label class="form-check-label" for="check4">Personnel assigned</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="check5">
+                        <label class="form-check-label" for="check5">Raw materials entered</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information -->
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Information</h5>
+                </div>
+                <div class="card-body small">
+                    <p><strong>Equipment Inspection:</strong> All equipment must be inspected before production can begin.</p>
+                    <p><strong>Lot Number:</strong> Will be automatically generated when batch is created.</p>
+                    <p><strong>Allergen Tracking:</strong> Raw materials with allergens will be flagged for special handling.</p>
+                    <hr>
+                    <p class="text-muted mb-0">All fields marked with <span class="text-danger">*</span> are required.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('addIngredientBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            addIngredientRow();
+        });
+
+        function addIngredientRow() {
+            const container = document.getElementById('ingredientsContainer');
+            const rowIndex = container.querySelectorAll('.ingredient-row').length;
+
+            const html = `
+                <div class="ingredient-row card mt-3">
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small">Raw Material</label>
+                                <select class="form-select form-select-sm" name="Ingredients[${rowIndex}].RawMaterialId">
+                                    <option value="">-- Select --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small">Quantity</label>
+                                <input type="number" class="form-control form-control-sm" name="Ingredients[${rowIndex}].QuantityUsed" placeholder="0" step="0.01">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small">&nbsp;</label>
+                                <button type="button" class="btn btn-sm btn-danger w-100" onclick="removeIngredientRow(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+        }
+
+        function removeIngredientRow(btn) {
+            btn.closest('.ingredient-row').remove();
+        }
+    </script>
+}

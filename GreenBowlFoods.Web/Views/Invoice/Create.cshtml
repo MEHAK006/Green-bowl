@@ -1,0 +1,204 @@
+@model GreenBowlFoods.Web.Services.CreateInvoiceRequest
+
+@{
+    ViewData["Title"] = "Create Invoice";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2>📝 Create New Invoice</h2>
+            <hr />
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Order Information -->
+                        <div class="mb-3">
+                            <label for="OrderId" class="form-label"><strong>Order ID</strong> <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control @(ViewData.ModelState.IsValid ? "" : "is-invalid")" 
+                                   id="OrderId" name="OrderId" 
+                                   asp-for="OrderId" 
+                                   placeholder="Enter order ID" 
+                                   required>
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <span class="invalid-feedback d-block">@Html.ValidationMessageFor(m => m.OrderId)</span>
+                            }
+                            <small class="text-muted">The order for which this invoice will be created</small>
+                        </div>
+
+                        <!-- Invoice Number -->
+                        <div class="mb-3">
+                            <label for="InvoiceNumber" class="form-label"><strong>Invoice Number</strong> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control @(ViewData.ModelState.IsValid ? "" : "is-invalid")" 
+                                   id="InvoiceNumber" name="InvoiceNumber" 
+                                   asp-for="InvoiceNumber" 
+                                   placeholder="e.g., INV-2026-001" 
+                                   required>
+                            @if (!ViewData.ModelState.IsValid)
+                            {
+                                <span class="invalid-feedback d-block">@Html.ValidationMessageFor(m => m.InvoiceNumber)</span>
+                            }
+                        </div>
+
+                        <div class="row">
+                            <!-- Invoice Date -->
+                            <div class="col-md-6 mb-3">
+                                <label for="InvoiceDate" class="form-label"><strong>Invoice Date</strong></label>
+                                <input type="date" class="form-control" 
+                                       id="InvoiceDate" name="InvoiceDate" 
+                                       asp-for="InvoiceDate">
+                                <small class="text-muted">Defaults to today if not specified</small>
+                            </div>
+
+                            <!-- Due Date -->
+                            <div class="col-md-6 mb-3">
+                                <label for="DueDate" class="form-label"><strong>Due Date</strong></label>
+                                <input type="date" class="form-control" 
+                                       id="DueDate" name="DueDate" 
+                                       asp-for="DueDate">
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Financial Details -->
+                        <h5 class="mb-3">💰 Financial Details</h5>
+
+                        <div class="row">
+                            <!-- Subtotal -->
+                            <div class="col-md-6 mb-3">
+                                <label for="Subtotal" class="form-label"><strong>Subtotal</strong> <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" 
+                                           id="Subtotal" name="Subtotal" 
+                                           asp-for="Subtotal" 
+                                           placeholder="0.00" 
+                                           step="0.01" 
+                                           required
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+
+                            <!-- Tax Amount -->
+                            <div class="col-md-6 mb-3">
+                                <label for="TaxAmount" class="form-label"><strong>Tax Amount</strong></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" 
+                                           id="TaxAmount" name="TaxAmount" 
+                                           asp-for="TaxAmount" 
+                                           placeholder="0.00" 
+                                           step="0.01"
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Discount Amount -->
+                            <div class="col-md-6 mb-3">
+                                <label for="DiscountAmount" class="form-label"><strong>Discount</strong></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" 
+                                           id="DiscountAmount" name="DiscountAmount" 
+                                           asp-for="DiscountAmount" 
+                                           placeholder="0.00" 
+                                           step="0.01"
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+
+                            <!-- Shipping Cost -->
+                            <div class="col-md-6 mb-3">
+                                <label for="ShippingCost" class="form-label"><strong>Shipping Cost</strong></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" 
+                                           id="ShippingCost" name="ShippingCost" 
+                                           asp-for="ShippingCost" 
+                                           placeholder="0.00" 
+                                           step="0.01"
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total -->
+                        <div class="alert alert-info mt-3">
+                            <strong>Total Amount:</strong> 
+                            <span class="float-end fs-5">
+                                $<span id="totalAmount">0.00</span>
+                            </span>
+                        </div>
+
+                        <!-- Payment Status -->
+                        <div class="mb-3">
+                            <label for="PaymentStatus" class="form-label"><strong>Initial Payment Status</strong></label>
+                            <select class="form-select" id="PaymentStatus" name="PaymentStatus" asp-for="PaymentStatus">
+                                <option value="Unpaid">Unpaid</option>
+                                <option value="Partial">Partial</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Create Invoice
+                        </button>
+                        <a href="/Invoice/Index" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function calculateTotal() {
+            const subtotal = parseFloat(document.getElementById('Subtotal').value) || 0;
+            const tax = parseFloat(document.getElementById('TaxAmount').value) || 0;
+            const discount = parseFloat(document.getElementById('DiscountAmount').value) || 0;
+            const shipping = parseFloat(document.getElementById('ShippingCost').value) || 0;
+
+            const total = subtotal + tax - discount + shipping;
+            document.getElementById('totalAmount').textContent = total.toFixed(2);
+        }
+
+        // Initial calculation
+        calculateTotal();
+
+        // Form validation
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    </script>
+    <style>
+        .input-group-text {
+            background-color: #f8f9fa;
+        }
+        .card {
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+    </style>
+}

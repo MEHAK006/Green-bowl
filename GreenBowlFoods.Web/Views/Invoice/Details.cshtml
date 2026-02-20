@@ -1,0 +1,173 @@
+@model GreenBowlFoods.Web.Services.InvoiceDto
+
+@{
+    ViewData["Title"] = $"Invoice {Model?.InvoiceNumber}";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>📄 Invoice Details</h2>
+                <a href="/Invoice/Index" class="btn btn-secondary">Back to List</a>
+            </div>
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model != null)
+            {
+                <div class="card">
+                    <!-- Invoice Header -->
+                    <div class="card-header bg-primary text-white">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h3>@Model.InvoiceNumber</h3>
+                                <small>Invoice ID: @Model.InvoiceId</small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <span class="badge @GetStatusBadge(Model.PaymentStatus) fs-6">
+                                    @Model.PaymentStatus
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="text-muted">Customer Information</h5>
+                                <p>
+                                    <strong>Customer:</strong> @Model.CustomerName<br>
+                                    <strong>Customer ID:</strong> @Model.CustomerId<br>
+                                    <strong>Order ID:</strong> @Model.OrderId
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="text-muted">Invoice Dates</h5>
+                                <p>
+                                    <strong>Invoice Date:</strong> @Model.InvoiceDate.ToString("MMMM dd, yyyy")<br>
+                                    <strong>Due Date:</strong> @(Model.DueDate?.ToString("MMMM dd, yyyy") ?? "Not Set")<br>
+                                </p>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Financial Details -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <small class="text-muted">Subtotal</small>
+                                        <h5>$@string.Format("{0:N2}", Model.Subtotal ?? 0)</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <small class="text-muted">Tax</small>
+                                        <h5>$@string.Format("{0:N2}", Model.TaxAmount ?? 0)</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <small class="text-muted">Discount</small>
+                                        <h5>-$@string.Format("{0:N2}", Model.DiscountAmount)</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Charges -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <small class="text-muted">Shipping</small>
+                                        <h5>$@string.Format("{0:N2}", Model.ShippingCost)</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Total -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 offset-md-5 text-end">
+                                <h4 class="text-success">
+                                    <strong>TOTAL: $@string.Format("{0:N2}", Model.TotalAmount)</strong>
+                                </h4>
+                            </div>
+                        </div>
+
+                        <!-- Audit Information -->
+                        <div class="row mt-4 pt-4 border-top">
+                            <div class="col-md-12">
+                                <small class="text-muted">
+                                    Created: @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss UTC")<br>
+                                    Last Updated: @Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm:ss UTC")<br>
+                                    Status: @(Model.Status ? "Active" : "Inactive")
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <a href="/Invoice/Index" class="btn btn-secondary">Back to List</a>
+                        <button class="btn btn-primary float-end" onclick="window.print()">
+                            <i class="bi bi-printer"></i> Print Invoice
+                        </button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger" role="alert">
+                    <strong>Error:</strong> Invoice not found.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetStatusBadge(string status)
+    {
+        return status switch
+        {
+            "Paid" => "bg-success",
+            "Partial" => "bg-warning text-dark",
+            "Unpaid" => "bg-danger",
+            "Overdue" => "bg-dark",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+@section Scripts {
+    <style>
+        @@media print {
+            .btn, .d-flex, .card-footer {
+                display: none !important;
+            }
+            body {
+                background-color: white;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+}
